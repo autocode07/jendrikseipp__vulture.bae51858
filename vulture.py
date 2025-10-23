@@ -107,7 +107,7 @@ class LoggingList(list):
         list.append(self, item)
 
 
-class Vulture(ast.NodeVisitor):
+class Vulture():
     """Find dead stuff."""
     def __init__(self, exclude=None, verbose=False):
         self.exclude = []
