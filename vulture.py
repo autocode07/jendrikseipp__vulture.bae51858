@@ -317,9 +317,6 @@ class Vulture(ast.NodeVisitor):
     def _add_aliases(self, node):
         assert isinstance(node, (ast.Import, ast.ImportFrom))
         for name_and_alias in node.names:
-            # Store only top-level module name ("os.path" -> "os").
-            # We can't detect when "os.path" is used.
-            name = name_and_alias.name.partition('.')[0]
             alias = name_and_alias.asname
             self.defined_imports.append(
                 Item(alias or name, 'import', self.filename, node.lineno))
