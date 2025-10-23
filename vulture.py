@@ -199,12 +199,6 @@ class Vulture(ast.NodeVisitor):
         return list(sorted(set(defined) - set(used), key=lambda x: x.lower()))
 
     @property
-    def unused_funcs(self):
-        return self.get_unused(
-            self.defined_funcs,
-            self.used_attrs + self.used_vars + self.names_imported_as_aliases)
-
-    @property
     def unused_imports(self):
         return self.get_unused(
             self.defined_imports, self.used_vars + IGNORED_IMPORTS)
@@ -244,16 +238,6 @@ class Vulture(ast.NodeVisitor):
         attr = getattr(node, 'attr', None)
         assert bool(name) ^ bool(id_) ^ bool(attr), (typ, dir(node))
         return Item(name or id_ or attr, typ, self.filename, node.lineno)
-
-    def _ignore_function(self, name):
-        ignore = (
-            (name.startswith('__') and name.endswith('__')) or
-            (os.path.basename(self.filename).startswith('test_') and
-                name.startswith(('test_', 'Test'))))
-        if ignore:
-            self.log(
-                'Ignoring class or function {0} due to its name'.format(name))
-        return ignore
 
     def log(self, *args):
         if self.verbose:
@@ -299,13 +283,6 @@ class Vulture(ast.NodeVisitor):
             self.used_vars.append(node.id)
         elif isinstance(node.ctx, (ast.Param, ast.Store)):
             self._define_variable(node.id, node.lineno)
-
-    def visit_alias(self, node):
-        """
-        Use the methods below for imports to have access to line numbers
-        and to filter imports from __future__.
-        """
-        pass
 
     def visit_Import(self, node):
         self._add_aliases(node)
