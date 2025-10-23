@@ -210,6 +210,7 @@ class Vulture(ast.NodeVisitor):
             self.defined_imports, self.used_vars + IGNORED_IMPORTS)
 
     @property
+    @property
     def unused_props(self):
         return self.get_unused(self.defined_props, self.used_attrs)
 
